@@ -1,0 +1,6 @@
+tests/node_modules/
+tests/.sample-data.json
+tests/screens/
+extension/web-ext-artifacts/
+web-ext-artifacts/
+*.xpi
