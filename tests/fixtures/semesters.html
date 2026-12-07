@@ -1,0 +1,12 @@
+<div class="col-sm-12">
+ <form id="viewStudentAttendance" role="form" method="post" autocomplete="off">
+  <input type="hidden" name="_csrf" value="x"/>
+  <label for="semesterSubId" class="col-form-label">Semester</label>
+  <select class="form-select" name="semesterSubId" id="semesterSubId" onchange="processViewStudentAttendance()">
+    <option value="" selected="selected">-- Choose Semester --</option>
+    <option value="VL20252605">Winter Semester 2025-26 - VLR</option>
+    <option value="VL20262701">Fall Semester 2026-27 - VLR</option>
+    <option value="VL20252601">Fall Semester 2025-26 - VLR</option>
+  </select>
+ </form>
+</div>

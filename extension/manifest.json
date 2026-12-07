@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "VTOP Widget",
+  "short_name": "VTOP Widget",
+  "version": "1.0.0",
+  "description": "Assignments (DA) with deadlines, attendance, exam schedule, timetable and academic calendar from VIT's VTOP — without logging in every time.",
+  "author": "sandyyy888",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "vtop-widget@sandyyy888",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "icons": {
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["nativeMessaging", "storage", "alarms", "notifications"],
+  "background": { "page": "background.html" },
+  "action": {
+    "default_title": "VTOP Widget",
+    "default_popup": "pages/widget.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "sidebar_action": {
+    "default_title": "VTOP",
+    "default_panel": "pages/widget.html?mode=sidebar",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" },
+    "open_at_install": false
+  },
+  "commands": {
+    "_execute_sidebar_action": {
+      "suggested_key": { "default": "Alt+Shift+V" },
+      "description": "Show/hide the VTOP sidebar widget"
+    },
+    "open-dashboard": {
+      "suggested_key": { "default": "Alt+Shift+D" },
+      "description": "Open the VTOP dashboard app"
+    },
+    "open-exams": {
+      "suggested_key": { "default": "Alt+Shift+E" },
+      "description": "Open the Exam Schedule app"
+    }
+  },
+  "options_ui": { "page": "pages/app.html#settings", "open_in_tab": true }
+}
