@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { fixture, calendarPage, monthsPage, shift, vtopDate } from './mockvtop.js';
+import { fixture, calendarPage, monthsPage, shift, vtopDate, holidayDate, workingSaturday } from './mockvtop.js';
 import * as P from '../extension/src/parsers.js';
 import { attendanceAdvice, parseVtopDate, isoDate, daysUntil } from '../extension/src/util.js';
 
@@ -133,13 +133,25 @@ test('calendar: class groups, months, days with filler, holiday notes and day or
   const days = P.parseCalendarMonth(doc(calendarPage(cur, now)), cur);
   const inMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   assert.equal(Object.keys(days).length, inMonth);
-  const h = shift(now, 3);
+  const h = holidayDate(now);
   if (h.getMonth() === now.getMonth()) {
     assert.equal(days[isoDate(h)].status, 'Holiday');
     assert.deepEqual(days[isoDate(h)].notes, ['Founders Day']);
   }
-  const sat = shift(now, ((6 - now.getDay() + 7) % 7) || 7);
+  const sat = workingSaturday(now);
   if (sat.getMonth() === now.getMonth()) assert.equal(days[isoDate(sat)].dayOrder, 'Monday');
+});
+
+test('calendar: holiday and day order on every weekday (fixture is not date-dependent)', () => {
+  const dayOf = (target, today) => {
+    const cal = `01-${vtopDate(target).slice(3)}`.toUpperCase();
+    return P.parseCalendarMonth(doc(calendarPage(cal, today)), cal)[isoDate(target)];
+  };
+  for (let i = 0; i < 14; i++) {
+    const today = shift(now, i);
+    assert.equal(dayOf(holidayDate(today), today).status, 'Holiday', isoDate(today));
+    assert.equal(dayOf(workingSaturday(today), today).dayOrder, 'Monday', isoDate(today));
+  }
 });
 
 test('calendar: cli-top holiday cell', () => {

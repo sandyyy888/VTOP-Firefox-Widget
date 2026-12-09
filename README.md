@@ -35,6 +35,8 @@ Firefox extension ──native messaging──▶ vtop-bridge (small helper prog
 
 ## Setup (once)
 
+**Easiest:** download [`release/VTOP-Widget-1.0.0.zip`](release/VTOP-Widget-1.0.0.zip), unzip it and follow `START-HERE.txt`. It contains the bridge for every system, the extension, and one-click signing scripts (`sign-extension-windows.bat` / `sign-extension-mac-linux.sh`) that sign it with your AMO keys and open it in Firefox. Rebuild the zip with `./package.sh`. The steps below are the same thing in detail.
+
 ### 1. cli-top: install it and log in once
 
 Install cli-top by following https://cli-top.acmvit.in, then in a terminal:

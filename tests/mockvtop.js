@@ -42,6 +42,17 @@ export function monthsPage(now = new Date()) {
     .join('\n')}</div>`;
 }
 
+/** The fake working Saturday (next Saturday) with a "Monday Day Order". */
+export function workingSaturday(now = new Date()) {
+  return shift(now, ((6 - now.getDay() + 7) % 7) || 7);
+}
+
+/** The fake holiday: 3 days from today, moved a day later if that is the working Saturday. */
+export function holidayDate(now = new Date()) {
+  const h = shift(now, 3);
+  return h.getTime() === workingSaturday(now).getTime() ? shift(now, 4) : h;
+}
+
 /**
  * A month in VTOP's calendar layout: weekday header, leading filler days from the
  * previous month, then each day with a status span. Today+3 is a holiday,
@@ -53,8 +64,8 @@ export function calendarPage(calDate, now = new Date()) {
   const year = Number(yStr);
   const first = new Date(year, mon, 1);
   const days = new Date(year, mon + 1, 0).getDate();
-  const holiday = shift(now, 3);
-  const sat = shift(now, ((6 - now.getDay() + 7) % 7) || 7);
+  const holiday = holidayDate(now);
+  const sat = workingSaturday(now);
   let html = '<table class="calendar-table"><thead><tr>';
   html += ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<th><span>${d}</span></th>`).join('');
   html += '</tr></thead><tbody><tr>';

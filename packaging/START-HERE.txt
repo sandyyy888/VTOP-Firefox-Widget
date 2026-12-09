@@ -1,0 +1,56 @@
+VTOP Widget 1.0.0 — setup (about 10 minutes, once)
+=================================================
+
+You need: Firefox 142 or newer, and ACM-VIT's cli-top (https://cli-top.acmvit.in).
+
+STEP 1 — Log in to cli-top once (the only captcha you will ever solve)
+  Open a terminal (Windows: PowerShell) and run:
+      cli-top login
+      cli-top profile
+  If "profile" prints your details, you're done with this step.
+
+STEP 2 — Install the bridge (folder "Step 2 - Bridge")
+  Windows:  double-click vtop-bridge-windows-x64.exe
+            (Snapdragon/ARM laptop: vtop-bridge-windows-arm64.exe)
+            SmartScreen may warn because the file is not code-signed:
+            "More info" -> "Run anyway". Press Enter when it finishes.
+  Mac:      in Terminal, inside that folder:
+              chmod +x vtop-bridge-macos-arm64
+              xattr -d com.apple.quarantine vtop-bridge-macos-arm64
+              ./vtop-bridge-macos-arm64
+            (Intel Mac: use vtop-bridge-macos-x64)
+  Linux:    chmod +x vtop-bridge-linux-x64 && ./vtop-bridge-linux-x64
+            (Flatpak/Snap Firefox blocks this; use the .deb/.rpm/tarball Firefox)
+
+STEP 3 — Install the extension (folder "Step 3 - Extension")
+  Normal Firefox only installs signed extensions. Signing is free and private:
+   a) Make a free account at https://addons.mozilla.org and open
+      https://addons.mozilla.org/developers/addon/api/key/ -> "Generate new credentials".
+   b) Install Node.js from https://nodejs.org if you don't have it.
+   c) Windows: double-click sign-extension-windows.bat
+      Mac/Linux: ./sign-extension-mac-linux.sh
+      Paste the two keys when asked. It signs the extension as "unlisted"
+      (only you get it) and opens it in Firefox — click "Add".
+      Mozilla's automatic review usually takes a few minutes.
+
+  Just want to try it first? Firefox -> about:debugging -> This Firefox ->
+  "Load Temporary Add-on" -> pick extension\manifest.json. (Removed when Firefox restarts.)
+  Firefox Developer Edition / Nightly with xpinstall.signatures.required = false
+  in about:config can install vtop-widget-1.0.0-unsigned.xpi directly.
+
+STEP 4 — Restart Firefox
+  The Setup page opens and checks everything. Press "Load now".
+
+USING IT
+  Toolbar button   quick look (badge = DAs due within 3 days)
+  Alt+Shift+V      sidebar widget
+  Alt+Shift+D      dashboard (assignments, attendance, timetable, calendar)
+  Alt+Shift+E      exam schedule app
+
+IF SOMETHING IS WRONG
+  - "bridge helper is not installed": run Step 2 again, restart Firefox.
+  - "cli-top could not log in": your VTOP password changed -> run "cli-top login" again.
+  - A section can't read VTOP: Settings -> "Export diagnostics" and send the file.
+  - Anything else: run the bridge file with "doctor", e.g.
+      vtop-bridge-windows-x64.exe doctor
+  - Remove the bridge: run it with "uninstall".
