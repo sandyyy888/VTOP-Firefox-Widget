@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "VTOP Widget",
+  "short_name": "VTOP Widget",
+  "version": "1.0.0",
+  "description": "Assignments (DA) with deadlines, attendance, exam schedule, timetable and academic calendar from VIT's VTOP — without logging in every time.",
+  "author": "sandyyy888",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0jSqzShPmPWlUAK2nkj+zC/oymkim5/hI5UH7Gsn/giuYZ699bR5WjhlPCTYY/0rPgFBh6/MLLFvkgfqMSO59AEQleMPWaOmGaTMPlxWHhRKJY9Yr4TM//+vA5FL+Lwl0tnhqhM2HjtiJTKgUrirnWM/0HvA2O/OCIXmY3Dy2MehkekI3RBKJBYIbehxn0toUc7B2+XEES3Y7s5qm6pGhUxsXnqjBHfvoZmQxIbnfBzjP5hqh34tHK5YQ3EKk0xWqjxa9SV6fQn6OK4OPZw+MTmqtp9rgTy+VMFPLv8zt9Y+uz+SSddcv9sQWX5kZFnm9pAiRg4BTujoi84JYmHh/QIDAQAB",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "nativeMessaging",
+    "storage",
+    "unlimitedStorage",
+    "alarms",
+    "notifications",
+    "sidePanel",
+    "offscreen"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "VTOP Widget",
+    "default_popup": "pages/widget.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "pages/sidebar.html"
+  },
+  "commands": {
+    "open-sidebar": {
+      "suggested_key": {
+        "default": "Alt+Shift+V"
+      },
+      "description": "Open the VTOP side panel widget"
+    },
+    "open-dashboard": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "Open the VTOP dashboard app"
+    },
+    "open-exams": {
+      "suggested_key": {
+        "default": "Alt+Shift+E"
+      },
+      "description": "Open the Exam Schedule app"
+    }
+  },
+  "options_ui": {
+    "page": "pages/app.html#settings",
+    "open_in_tab": true
+  }
+}

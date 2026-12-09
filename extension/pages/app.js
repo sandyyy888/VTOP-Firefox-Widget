@@ -1,3 +1,4 @@
+import '../src/compat.js';
 import { getAll, saveSettings, toggleMark, send } from '../src/store.js';
 import { h, icon, applyTheme, assignmentItem, classItem, explainError } from '../src/ui.js';
 import {
@@ -487,7 +488,7 @@ function viewSettings() {
   const general = card('Preferences', 'settings', h('div', {},
     h('div', { class: 'field' }, h('label', {}, 'Refresh from VTOP every'),
       h('select', { onchange: set('refreshHours', Number) }, [1, 2, 3, 6, 12, 24].map((n) => h('option', { value: n, selected: Number(s.refreshHours) === n }, `${n} hour${n > 1 ? 's' : ''}`))),
-      h('span', { class: 'hint' }, 'Runs in the background while Firefox is open, plus once when Firefox starts.')),
+      h('span', { class: 'hint' }, 'Runs in the background while the browser is open, plus once when it starts.')),
     h('div', { class: 'field' }, h('label', {}, 'Semester'),
       h('select', { onchange: async (ev) => { state.settings = await saveSettings({ semesterId: ev.target.value }); toast('Saved — refreshing…'); refresh(true); } },
         h('option', { value: '', selected: !s.semesterId }, `Automatic${state.data.semester?.auto ? ` (${state.data.semester.name})` : ''}`),
@@ -560,7 +561,7 @@ function viewSetup() {
         h('pre', { class: 'cmd' }, 'cli-top login\ncli-top profile'),
         h('p', {}, 'Download cli-top from ', h('a', { href: 'https://cli-top.acmvit.in', target: '_blank', rel: 'noreferrer' }, 'cli-top.acmvit.in'), '. "cli-top profile" should print your profile; that confirms the login works.')),
       step(bridgeOk, p && !p.ok && p.error.kind === 'no_bridge', 'Install the bridge (one time)',
-        h('p', {}, 'Run the bridge for your system from the dist folder once (Windows: double-click ', h('code', { class: 'cmd' }, 'vtop-bridge-windows-x64.exe'), '). It registers itself with Firefox and finds cli-top. Restart Firefox afterwards.'),
+        h('p', {}, 'Run the bridge file for your system once, from the "Step 2 - Bridge" folder (Windows: double-click ', h('code', { class: 'cmd' }, 'vtop-bridge-windows-x64.exe'), '). It registers itself with Firefox, Chrome and Edge and finds cli-top. Restart the browser afterwards.'),
         p && !p.ok && p.error.kind === 'no_bridge' ? h('p', {}, h('b', {}, 'Not detected yet.')) : null),
       step(loginOk, v && v.live === false, 'Check the connection',
         h('p', {}, loginOk ? `Connected as ${v.regNo}.` : v?.liveError || (p && !p.ok ? p.error.message : 'Checking…')),

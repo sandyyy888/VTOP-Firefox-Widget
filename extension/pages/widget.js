@@ -1,9 +1,17 @@
+import '../src/compat.js';
 import { getAll, send } from '../src/store.js';
 import { h, icon, applyTheme, assignmentItem, classItem, explainError } from '../src/ui.js';
 import { allAssignments, attendanceAlerts, upcomingExams, daySchedule, currentClassIndex } from '../src/model.js';
+import { sidebarOpener } from '../src/platform.js';
 import { formatDate, relativeDays, daysUntil, timeAgo, minutesOf } from '../src/util.js';
 
-const SIDEBAR = new URLSearchParams(location.search).get('mode') === 'sidebar';
+const SIDEBAR = new URLSearchParams(location.search).get('mode') === 'sidebar' || document.documentElement.dataset.mode === 'sidebar';
+const openPanel = sidebarOpener();
+
+function openSidebar() {
+  const opened = openPanel();
+  Promise.resolve(opened).catch(() => {}).finally(() => window.close());
+}
 document.body.classList.toggle('sidebar', SIDEBAR);
 const $ = (id) => document.getElementById(id);
 let state = { data: {}, sync: {}, marks: {}, settings: {} };
@@ -70,7 +78,7 @@ function render() {
     h('button', { class: 'btn', onclick: () => open('dashboard') }, icon('home'), 'Dashboard'),
     h('button', { class: 'btn', onclick: () => open('exams') }, icon('award'), 'Exams'),
     SIDEBAR ? h('button', { class: 'btn', onclick: () => open('dashboard', 'calendar') }, icon('calendar'), 'Calendar')
-      : h('button', { class: 'btn', title: 'Open as a sidebar (Alt+Shift+V)', onclick: () => { browser.sidebarAction.open(); window.close(); } }, icon('sidebar'), 'Sidebar'),
+      : h('button', { class: 'btn', title: 'Open as a sidebar (Alt+Shift+V)', onclick: openSidebar }, icon('sidebar'), 'Sidebar'),
   );
 }
 

@@ -1,4 +1,4 @@
-// vtop-bridge is the Firefox native-messaging helper for the VTOP Widget
+// vtop-bridge is the native-messaging helper (Firefox, Chrome, Edge) for the VTOP Widget
 // extension. It never sees or stores your VTOP password: it reuses the VTOP
 // session that ACM-VIT's cli-top keeps in its config file, and when that
 // session expires it asks cli-top to log in again with the credentials you
@@ -72,7 +72,7 @@ func main() {
 			return
 		}
 	}
-	if isLaunchedByFirefox(args) {
+	if isLaunchedByBrowser(args) {
 		serve(os.Stdin, os.Stdout)
 		return
 	}
@@ -83,21 +83,22 @@ func main() {
 }
 
 func printHelp() {
-	fmt.Print(`vtop-bridge ` + version + ` — helper for the VTOP Widget Firefox extension
+	fmt.Print(`vtop-bridge ` + version + ` — helper for the VTOP Widget browser extension
 
-  vtop-bridge install [--cli-top PATH] [--config PATH]   register with Firefox
+  vtop-bridge install [--cli-top PATH] [--config PATH]   register with Firefox, Chrome, Edge, Brave
   vtop-bridge doctor                                      check cli-top + VTOP session
-  vtop-bridge uninstall                                   unregister from Firefox
+  vtop-bridge uninstall                                   unregister from all browsers
 
 Running it with no arguments (e.g. double-clicking it) installs it.
 `)
 }
 
-// Firefox starts native hosts with the manifest path and the extension ID as arguments
-// and with stdin/stdout connected to pipes.
-func isLaunchedByFirefox(args []string) bool {
+// Firefox starts native hosts with the manifest path and the extension ID as
+// arguments; Chrome and Edge with "chrome-extension://<id>/" (and on Windows
+// --parent-window=N). Both connect stdin/stdout to pipes.
+func isLaunchedByBrowser(args []string) bool {
 	for _, a := range args {
-		if strings.HasSuffix(strings.ToLower(a), ".json") || strings.Contains(a, "@") {
+		if strings.HasSuffix(strings.ToLower(a), ".json") || strings.Contains(a, "@") || strings.HasPrefix(a, "chrome-extension://") {
 			return true
 		}
 	}
@@ -120,7 +121,7 @@ func serveWith(in io.Reader, out io.Writer, concurrent bool) {
 	for {
 		raw, err := readMessage(r)
 		if err != nil {
-			return // Firefox closed the port
+			return // the browser closed the port
 		}
 		var req request
 		if err := json.Unmarshal(raw, &req); err != nil {
@@ -208,7 +209,7 @@ func packBody(body []byte) (string, error) {
 	}
 	enc := base64.StdEncoding.EncodeToString(buf.Bytes())
 	if len(enc) > maxOutgoingMessage-4096 {
-		return "", berr(kindTooLarge, "VTOP page is too large to pass to Firefox (%d KB compressed)", len(enc)/1024)
+		return "", berr(kindTooLarge, "VTOP page is too large to pass to the browser (%d KB compressed)", len(enc)/1024)
 	}
 	return enc, nil
 }

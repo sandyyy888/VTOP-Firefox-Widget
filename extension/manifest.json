@@ -9,7 +9,11 @@
     "gecko": {
       "id": "vtop-widget@sandyyy888",
       "strict_min_version": "142.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
   "icons": {
@@ -18,32 +22,55 @@
     "96": "icons/icon-96.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["nativeMessaging", "storage", "alarms", "notifications"],
-  "background": { "page": "background.html" },
+  "permissions": [
+    "nativeMessaging",
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "background": {
+    "page": "background.html"
+  },
   "action": {
     "default_title": "VTOP Widget",
     "default_popup": "pages/widget.html",
-    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
   },
   "sidebar_action": {
     "default_title": "VTOP",
-    "default_panel": "pages/widget.html?mode=sidebar",
-    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" },
+    "default_panel": "pages/sidebar.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    },
     "open_at_install": false
   },
   "commands": {
     "_execute_sidebar_action": {
-      "suggested_key": { "default": "Alt+Shift+V" },
+      "suggested_key": {
+        "default": "Alt+Shift+V"
+      },
       "description": "Show/hide the VTOP sidebar widget"
     },
     "open-dashboard": {
-      "suggested_key": { "default": "Alt+Shift+D" },
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
       "description": "Open the VTOP dashboard app"
     },
     "open-exams": {
-      "suggested_key": { "default": "Alt+Shift+E" },
+      "suggested_key": {
+        "default": "Alt+Shift+E"
+      },
       "description": "Open the Exam Schedule app"
     }
   },
-  "options_ui": { "page": "pages/app.html#settings", "open_in_tab": true }
+  "options_ui": {
+    "page": "pages/app.html#settings",
+    "open_in_tab": true
+  }
 }

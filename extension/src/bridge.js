@@ -1,4 +1,4 @@
-// Talks to the native vtop-bridge program over Firefox native messaging.
+// Talks to the native vtop-bridge program over native messaging (Firefox, Chrome, Edge).
 
 export const HOST = 'vtop_bridge';
 

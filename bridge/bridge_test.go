@@ -207,3 +207,44 @@ func TestServeProtocolEndToEnd(t *testing.T) {
 		t.Fatalf("path traversal not refused: %+v", got[3])
 	}
 }
+
+func TestRegistersWithInstalledBrowsersOnly(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("paths checked are the Linux ones")
+	}
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	os.MkdirAll(filepath.Join(home, ".config", "google-chrome"), 0o755) // Chrome installed, Edge not
+	done, problems := registerHosts("/opt/vtop-bridge")
+	if len(problems) > 0 {
+		t.Fatal(problems)
+	}
+	if strings.Join(done, ",") != "Firefox,Chrome" {
+		t.Fatalf("registered with %v", done)
+	}
+	var ff, cr map[string]any
+	b, _ := os.ReadFile(filepath.Join(home, ".mozilla", "native-messaging-hosts", "vtop_bridge.json"))
+	json.Unmarshal(b, &ff)
+	b, _ = os.ReadFile(filepath.Join(home, ".config", "google-chrome", "NativeMessagingHosts", "vtop_bridge.json"))
+	json.Unmarshal(b, &cr)
+	if ff["allowed_extensions"].([]any)[0] != extensionID || ff["allowed_origins"] != nil {
+		t.Fatalf("firefox manifest %v", ff)
+	}
+	if cr["allowed_origins"].([]any)[0] != "chrome-extension://"+chromeExtensionID+"/" || cr["path"] != "/opt/vtop-bridge" {
+		t.Fatalf("chrome manifest %v", cr)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".config", "microsoft-edge")); err == nil {
+		t.Fatal("must not create folders for browsers that are not installed")
+	}
+	unregisterHosts()
+	if _, err := os.Stat(filepath.Join(home, ".config", "google-chrome", "NativeMessagingHosts", "vtop_bridge.json")); err == nil {
+		t.Fatal("uninstall left the Chrome manifest")
+	}
+}
+
+func TestChromeLaunchIsHostMode(t *testing.T) {
+	if !isLaunchedByBrowser([]string{"chrome-extension://" + chromeExtensionID + "/", "--parent-window=0"}) {
+		t.Fatal("Chrome launch not recognised")
+	}
+}

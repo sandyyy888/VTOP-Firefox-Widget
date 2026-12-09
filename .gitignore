@@ -4,3 +4,4 @@ tests/screens/
 extension/web-ext-artifacts/
 web-ext-artifacts/
 *.xpi
+build/

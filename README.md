@@ -1,6 +1,6 @@
-# VTOP Widget for Firefox
+# VTOP Widget for Firefox, Chrome and Edge
 
-A Firefox extension for VIT's VTOP. It shows your **digital assignments (DA)**, **attendance**, **exam schedule**, **timetable** and **academic calendar**, and you never type the VTOP captcha. You log in once through ACM-VIT's [cli-top](https://cli-top.acmvit.in), and after that the extension reuses cli-top's session. When VTOP expires that session, the extension asks cli-top to log in again in the background.
+A browser extension for VIT's VTOP (Firefox, Chrome, Edge, Brave). It shows your **digital assignments (DA)**, **attendance**, **exam schedule**, **timetable** and **academic calendar**, and you never type the VTOP captcha. You log in once through ACM-VIT's [cli-top](https://cli-top.acmvit.in), and after that the extension reuses cli-top's session. When VTOP expires that session, the extension asks cli-top to log in again in the background.
 
 What you get:
 
@@ -14,15 +14,15 @@ What you get:
 
 ### What it cannot do
 
-- **It is not an OS desktop widget.** A Firefox extension cannot put a widget on the Windows or macOS desktop. You get the "app" windows above and the sidebar. All of them need Firefox to be running.
-- **It does not refresh while Firefox is closed.** It syncs when Firefox starts and then every 3 hours (you can change this in Settings).
-- **"Uploaded" is only as good as VTOP.** It comes from VTOP's *Last Updated* column. The "Done" marks you add yourself are stored only in this Firefox profile.
+- **It is not an OS desktop widget.** A browser extension cannot put a widget on the Windows or macOS desktop. You get the "app" windows above and the sidebar (side panel in Chrome/Edge). All of them need the browser to be running.
+- **It does not refresh while the browser is closed.** It syncs when the browser starts and then every 3 hours (you can change this in Settings).
+- **"Uploaded" is only as good as VTOP.** It comes from VTOP's *Last Updated* column. The "Done" marks you add yourself are stored only in this browser profile.
 - **VTOP gives a due date, not a time.** Upload before the portal closes on that day.
 
 ## How it works
 
 ```
-Firefox extension ──native messaging──▶ vtop-bridge (small helper program)
+Browser extension ──native messaging──▶ vtop-bridge (small helper program)
                                              │ reads cli-top's saved session (cli-top-config.env)
                                              │ calls VTOP with it
                                              └─ session expired? runs `cli-top profile`,
@@ -35,7 +35,7 @@ Firefox extension ──native messaging──▶ vtop-bridge (small helper prog
 
 ## Setup (once)
 
-**Easiest:** download [`release/VTOP-Widget-1.0.0.zip`](release/VTOP-Widget-1.0.0.zip), unzip it and follow `START-HERE.txt`. It contains the bridge for every system, the extension, and one-click signing scripts (`sign-extension-windows.bat` / `sign-extension-mac-linux.sh`) that sign it with your AMO keys and open it in Firefox. Rebuild the zip with `./package.sh`. The steps below are the same thing in detail.
+**Easiest:** download [`release/VTOP-Widget-1.0.0.zip`](release/VTOP-Widget-1.0.0.zip), unzip it and follow `START-HERE.txt`. It contains the bridge for every system, the Chrome/Edge extension folder (load it with *Load unpacked*, no signing), and the Firefox extension with one-click signing scripts (`sign-extension-windows.bat` / `sign-extension-mac-linux.sh`) that sign it with your AMO keys and open it in Firefox. Rebuild the zip with `./package.sh`. The steps below are the same thing in detail.
 
 ### 1. cli-top: install it and log in once
 
@@ -65,7 +65,7 @@ Pick the file for your computer from [`dist/`](dist):
 
 - **Windows:** double-click it. SmartScreen may warn because the file isn't code-signed; choose *More info → Run anyway*. The bridge then:
   - copies itself to `%LOCALAPPDATA%\VTOP-Widget`;
-  - registers with Firefox;
+  - registers with Firefox, Chrome, Edge, Brave and Chromium;
   - finds cli-top and its login.
 
   Press Enter to close the window.
@@ -81,7 +81,9 @@ If it says cli-top was not found, paste the path it asks for, or set it later in
 
 ### 3. Extension: install it
 
-Release Firefox only installs **signed** extensions. Two options:
+**Chrome, Edge or Brave: no signing needed.** Build the Chrome version with `./build-chrome.sh` (or use the folder from the release zip), move the folder somewhere permanent, open `chrome://extensions` (`edge://extensions`), turn on *Developer mode*, click *Load unpacked* and choose the folder. It stays installed across restarts. Chrome/Edge **116 or newer** is required.
+
+**Firefox.** Release Firefox only installs **signed** extensions, even for personal use. Signing is *not* publishing: an "unlisted" signature means Mozilla checks the file and gives it back to you, and it never appears on the store. Two options:
 
 **A. Sign it for yourself (recommended; it stays installed and gets no warnings)**
 
@@ -115,7 +117,7 @@ After install, the extension opens a Setup page that checks all three steps live
 
 | You see | Do this |
 |---|---|
-| "The bridge helper is not installed" | Run the `dist/` file again, then restart Firefox. |
+| "The bridge helper is not installed" | Run the `dist/` file again, then restart the browser. |
 | "cli-top was not found" | Settings → *cli-top location* → paste the full path. On Windows with npm, it is usually `%APPDATA%\npm\node_modules\cli-top\npm\bin\native\cli-top.exe`. |
 | "cli-top could not log in" | Your VTOP password changed, or cli-top needs an update. Run `cli-top login` in a terminal again. |
 | A section says it couldn't read VTOP's page | VTOP changed its HTML. Settings → **Export diagnostics** saves the raw pages so the parser can be fixed. |
@@ -127,7 +129,9 @@ To uninstall the bridge, run the same file with `uninstall`.
 
 ```
 bridge/      Go native-messaging host (standard library only)
-extension/   the Firefox extension (MV3, no build step, no dependencies)
+extension/   the extension, Firefox manifest (MV3, no build step, no dependencies)
+  src/platform.js  Firefox-specific parts
+chrome/      Chrome/Edge manifest + platform.js/offscreen page (build-chrome.sh merges them)
   src/       parsers.js (VTOP HTML → data), sync.js, model.js, background.js
   pages/     app.html (dashboard + exam app), widget.html (popup + sidebar)
 tests/       parser tests, end-to-end test, fake VTOP server, screenshot script
@@ -150,7 +154,14 @@ cd tests && node ui-screens.mjs
 
 This renders every screen with Playwright into `tests/screens/`.
 
+```bash
+cd tests && node chrome-e2e.mjs
+```
+
+This one runs the Chrome build in real Chromium against the fake VTOP (needs Playwright's Chromium).
+
 ### Known gaps
 
 - The parsers were written against cli-top's VTOP parsers and the page structures they use. They were tested against fixtures, **not yet against your live VTOP account**. If a section shows a parse error on first use, export diagnostics and fix `extension/src/parsers.js`. Each section fails on its own, so one broken page doesn't blank the others.
-- The extension was tested with a Firefox API shim and Chromium rendering, not inside a real Firefox profile. Load it once with `about:debugging` before signing.
+- The Chrome build is tested end to end inside real Chromium (`node tests/chrome-e2e.mjs`). That test covers the real bridge installer, native messaging, the offscreen parser, automatic sync, session renewal, QP download and every page. The side panel's open button and the Alt+Shift+V shortcut can't be driven headless and are untested.
+- The Firefox build shares all of that code except `src/platform.js`. It was tested with a Firefox API shim, not inside a real Firefox profile. Load it once with `about:debugging` before signing.

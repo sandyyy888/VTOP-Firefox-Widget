@@ -1,5 +1,6 @@
+import './compat.js';
 import { Bridge, BridgeError } from './bridge.js';
-import { Syncer, syncAll } from './sync.js';
+import { collect, handlePlatformMessage, openSidebarFromCommand } from './platform.js';
 import { getSettings, getAll } from './store.js';
 import { badgeInfo, pendingAssignments, upcomingExams, attendanceRows } from './model.js';
 import { isoDate, formatDate, relativeDays, daysUntil } from './util.js';
@@ -23,12 +24,11 @@ async function sync({ force = false, reason = 'manual' } = {}) {
   running = (async () => {
     const startedAt = Date.now();
     await setSync({ running: true, startedAt, progress: 'Connecting to VTOP…', reason });
-    const syncer = new Syncer(bridge, { onProgress: (p) => setSync({ progress: p }) });
     try {
       const { data: prev = {} } = await browser.storage.local.get('data');
       const settings = await getSettings();
-      const data = await syncAll(syncer, prev, settings, { force });
-      await browser.storage.local.set({ data, debug: { at: Date.now(), pages: syncer.debug } });
+      const { data, debug } = await collect(bridge, prev, settings, force, (p) => setSync({ progress: p }));
+      await browser.storage.local.set({ data, debug: { at: Date.now(), pages: debug || {} } });
       const sectionErrors = ['assignments', 'attendance', 'exams', 'timetable', 'calendar'].filter((k) => data[k]?.error);
       await setSync({ running: false, progress: '', lastSuccess: Date.now(), lastError: null, partial: sectionErrors, finishedAt: Date.now() });
       await refreshBadge();
@@ -36,7 +36,7 @@ async function sync({ force = false, reason = 'manual' } = {}) {
       return { ok: true };
     } catch (e) {
       const err = { kind: e.kind || 'error', message: e.message || String(e), at: Date.now() };
-      await browser.storage.local.set({ debug: { at: Date.now(), pages: syncer.debug } });
+      await browser.storage.local.set({ debug: { at: Date.now(), pages: e.debug || {} } });
       await setSync({ running: false, progress: '', lastError: err, finishedAt: Date.now() });
       await refreshBadge();
       return { ok: false, error: err };
@@ -180,15 +180,16 @@ async function downloadQP(a) {
 
 // ------------------------------------------------------------------ wiring
 
-browser.runtime.onMessage.addListener((msg) => {
+function handleMessage(msg) {
   const wrap = (p) =>
     p.then(
       (value) => ({ ok: true, value }),
       (e) => ({ ok: false, error: { kind: e.kind || 'error', message: e.message || String(e) } }),
     );
+  if (msg?.target === 'offscreen') return undefined;
   switch (msg?.type) {
     case 'sync':
-      return sync({ force: Boolean(msg.force), reason: 'manual' }).then((r) => r);
+      return sync({ force: Boolean(msg.force), reason: 'manual' });
     case 'ping':
       return wrap(bridge.call('ping', { live: Boolean(msg.live) }, 200_000).then((r) => ({ ...r.info, version: r.version })));
     case 'relogin':
@@ -202,8 +203,17 @@ browser.runtime.onMessage.addListener((msg) => {
     case 'badge':
       return wrap(refreshBadge());
     default:
-      return undefined;
+      return handlePlatformMessage(msg, { bridge, wrap });
   }
+}
+
+// sendResponse + `return true` works in both Firefox and Chrome (Chrome ignores
+// a returned promise).
+browser.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  const p = handleMessage(msg);
+  if (!p) return false;
+  p.then(sendResponse, (e) => sendResponse({ ok: false, error: { kind: e.kind || 'error', message: e.message || String(e) } }));
+  return true;
 });
 
 async function schedule() {
@@ -251,10 +261,12 @@ async function startup() {
 browser.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') browser.tabs.create({ url: browser.runtime.getURL('pages/app.html#setup') });
 });
-// The background page is (re)loaded on browser start and whenever an alarm wakes it.
+// The background (page in Firefox, service worker in Chrome) is (re)loaded on
+// browser start and whenever an event wakes it.
 startup();
 
-browser.commands.onCommand.addListener((name) => {
+browser.commands.onCommand.addListener((name, tab) => {
+  if (name === 'open-sidebar') openSidebarFromCommand(tab); // Chrome/Edge side panel
   if (name === 'open-dashboard') openApp('dashboard');
   if (name === 'open-exams') openApp('exams');
 });

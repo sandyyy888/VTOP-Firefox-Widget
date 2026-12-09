@@ -10,12 +10,12 @@ import (
 )
 
 // Firefox native messaging framing: every message is a 32-bit length in
-// native byte order (little-endian on every platform Firefox ships on)
+// native byte order (little-endian on every platform the browsers ship on)
 // followed by that many bytes of UTF-8 JSON.
 
 const (
 	maxIncomingMessage = 8 << 20 // requests from the extension are tiny; refuse anything absurd
-	maxOutgoingMessage = 1 << 20 // Firefox drops host messages larger than 1 MB
+	maxOutgoingMessage = 1 << 20 // Firefox and Chrome drop host messages larger than 1 MB
 )
 
 func readMessage(r io.Reader) ([]byte, error) {
